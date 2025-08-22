@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Report: Python vs. Node.js for Web Development</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is structured as a single-page dashboard, moving away from the linear report format. It begins with a high-level summary, followed by thematic, interactive comparison sections (Architecture, Performance, Ecosystem, Use Cases), real-world case studies, and concludes with an interactive decision-making tool. This non-linear, task-oriented structure was chosen to allow technical decision-makers to quickly access and compare specific aspects of the technologies that are most relevant to their needs, enhancing usability and facilitating a faster, more informed decision process. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Architectural differences (Event Loop vs. GIL). Goal: Explain complex concepts visually. Viz/Presentation: HTML/CSS diagrams. Interaction: Static visual aid. Justification: Avoids complex SVG/image dependencies while providing a clear, schematic representation. Library/Method: Tailwind CSS.
+        - Report Info: Performance in I/O vs. CPU-bound tasks. Goal: Compare performance dynamically. Viz/Presentation: Bar Chart. Interaction: User clicks buttons to toggle between I/O and CPU scenarios, updating the chart and explanatory text. Justification: Makes the abstract performance data tangible and directly comparable. Library/Method: Chart.js.
+        - Report Info: Corporate adoption case studies. Goal: Show real-world application. Viz/Presentation: Clickable logo cards. Interaction: User clicks a logo to reveal a modal with details on how the company uses the tech. Justification: Engages the user and presents case study information on-demand without cluttering the main view. Library/Method: Vanilla JS + Tailwind CSS.
+        - Report Info: Decision-making criteria. Goal: Guide user to a conclusion. Viz/Presentation: Interactive questionnaire. Interaction: User selects project attributes, and a recommendation is generated. Justification: Turns the report's final recommendations into a practical, personalized tool. Library/Method: Vanilla JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8; /* Warm Neutral */
+            color: #38332E;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #D97706; /* Amber-600 */
+        }
+        .btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background-color: #3B82F6; /* Blue-500 */
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2563EB; /* Blue-600 */
+        }
+        .btn-secondary {
+            background-color: #10B981; /* Emerald-500 */
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #059669; /* Emerald-600 */
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .tech-python { border-color: #3B82F6; }
+        .tech-nodejs { border-color: #10B981; }
+        .text-python { color: #3B82F6; }
+        .text-nodejs { color: #10B981; }
+        .bg-python { background-color: #EFF6FF; }
+        .bg-nodejs { background-color: #ECFDF5; }
+        .accent-python { background-color: #3B82F6; }
+        .accent-nodejs { background-color: #10B981; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="sticky top-0 bg-[#FDFBF8]/80 backdrop-blur-lg z-50 shadow-sm">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl font-bold text-amber-700">Python vs. Node.js</h1>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#architecture" class="nav-link font-medium">Architecture</a>
+                    <a href="#performance" class="nav-link font-medium">Performance</a>
+                    <a href="#ecosystem" class="nav-link font-medium">Ecosystem</a>
+                    <a href="#use-cases" class="nav-link font-medium">Use Cases</a>
+                    <a href="#decision-maker" class="nav-link font-medium">Decision Maker</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <section id="intro" class="text-center mb-20">
+            <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4">The 2025 Web Development Stack Decision</h2>
+            <p class="mt-4 max-w-3xl mx-auto text-lg text-gray-600">This interactive report analyzes two leading backend technologies: Python and Node.js. The "best" choice depends entirely on your project's specific needs. Explore the comparisons below to make a strategic, data-driven decision.</p>
+        </section>
+
+        <div class="space-y-24">
+
+            <section id="architecture">
+                <h3 class="text-3xl font-bold text-center mb-2">Architectural Foundations</h3>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">The core performance differences stem from their fundamental execution models. Node.js is built for I/O concurrency, while Python excels in computation, largely due to these designs.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                    <div class="card p-6 tech-nodejs">
+                        <h4 class="text-2xl font-semibold mb-4 text-center text-nodejs">Node.js: Event-Driven, Non-Blocking I/O</h4>
+                        <p class="text-gray-600 mb-6">Node.js uses a single-threaded **Event Loop**. When an I/O task (like a database query) starts, it's offloaded to a worker pool. The Event Loop continues handling other requests and executes a callback only when the task is complete. This makes it incredibly efficient for thousands of simultaneous connections.</p>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 h-64 flex flex-col items-center justify-center bg-gray-50">
+                            <div class="font-mono text-sm text-center">
+                                <div class="mb-2">REQUEST QUEUE</div>
+                                <div class="text-2xl mb-2">➔</div>
+                                <div class="relative p-4 border-2 border-green-500 rounded-full w-32 h-32 flex items-center justify-center">
+                                    <span class="font-bold">EVENT LOOP</span>
+                                    <div class="absolute -right-16 top-1/2 -translate-y-1/2 text-2xl">➔</div>
+                                </div>
+                                <div class="absolute ml-48 mt-[-5rem] text-center">
+                                    <div class="p-2 border border-gray-400 rounded bg-white shadow-sm">Worker Thread</div>
+                                    <div class="p-2 border border-gray-400 rounded bg-white shadow-sm mt-2">Worker Thread</div>
+                                    <div class="p-2 border border-gray-400 rounded bg-white shadow-sm mt-2">...</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card p-6 tech-python">
+                        <h4 class="text-2xl font-semibold mb-4 text-center text-python">Python: Interpreter & Global Interpreter Lock (GIL)</h4>
+                        <p class="text-gray-600 mb-6">The standard Python interpreter (CPython) uses a **Global Interpreter Lock (GIL)**. This lock ensures that only one thread can execute Python bytecode at a time, even on multi-core CPUs. This simplifies memory management but is a bottleneck for CPU-bound, multi-threaded tasks. Parallelism is achieved via multi-processing instead.</p>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 h-64 flex flex-col items-center justify-center bg-gray-50">
+                            <div class="font-mono text-sm text-center">
+                                <div>Thread 1</div>
+                                <div>Thread 2</div>
+                                <div>Thread 3</div>
+                                <div class="text-2xl my-2">▼</div>
+                                <div class="relative p-4 border-2 border-blue-500 rounded-lg w-48 flex items-center justify-center bg-red-100">
+                                    <span class="font-bold">GIL (Only 1 thread passes)</span>
+                                </div>
+                                <div class="text-2xl my-2">▼</div>
+                                <div class="p-2 border border-gray-400 rounded bg-white shadow-sm">CPU Core Execution</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="performance">
+                <h3 class="text-3xl font-bold text-center mb-2">Performance Showdown</h3>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-8">Select a workload type to see how each technology's architecture translates to real-world performance.</p>
+                <div class="text-center mb-8">
+                    <button id="ioBtn" class="btn btn-primary px-6 py-2 rounded-md font-semibold">I/O-Bound Workload</button>
+                    <button id="cpuBtn" class="btn bg-gray-200 text-gray-800 px-6 py-2 rounded-md font-semibold ml-4">CPU-Bound Workload</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+                    <div class="md:col-span-3 card p-4">
+                        <div class="chart-container">
+                            <canvas id="performanceChart"></canvas>
+                        </div>
+                    </div>
+                    <div id="performance-text" class="md:col-span-2">
+                        <h4 id="performance-title" class="text-xl font-semibold mb-2"></h4>
+                        <p id="performance-desc" class="text-gray-600"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ecosystem">
+                <h3 class="text-3xl font-bold text-center mb-12">Developer Ecosystem Comparison</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="card p-6 bg-nodejs">
+                        <h4 class="text-2xl font-semibold mb-4 text-center text-nodejs">Node.js Ecosystem</h4>
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="accent-nodejs rounded-full w-5 h-5 flex items-center justify-center text-white text-xs font-bold mr-3 mt-1 shrink-0">E</span>
+                                <div><strong class="font-semibold">Framework:</strong> Express.js is the dominant, minimalist, and unopinionated framework. Its middleware architecture offers extreme flexibility, perfect for APIs and microservices.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="accent-nodejs rounded-full w-5 h-5 flex items-center justify-center text-white text-xs font-bold mr-3 mt-1 shrink-0">N</span>
+                                <div><strong class="font-semibold">Package Manager:</strong> npm is the world's largest software registry. The `npm` CLI provides a streamlined, developer-friendly workflow for managing dependencies and publishing packages.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="accent-nodejs rounded-full w-5 h-5 flex items-center justify-center text-white text-xs font-bold mr-3 mt-1 shrink-0">T</span>
+                                <div><strong class="font-semibold">Typing:</strong> TypeScript has become the de-facto standard for large-scale Node.js applications, providing robust static typing to catch errors early and improve code maintainability.</div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card p-6 bg-python">
+                        <h4 class="text-2xl font-semibold mb-4 text-center text-python">Python Ecosystem</h4>
+                        <ul class="space-y-4 text-gray-700">
+                            <li class="flex items-start">
+                                <span class="accent-python rounded-full w-5 h-5 flex items-center justify-center text-white text-xs font-bold mr-3 mt-1 shrink-0">D</span>
+                                <div><strong class="font-semibold">Frameworks:</strong> A diverse landscape including Django (a "batteries-included" powerhouse for large apps), Flask (a flexible micro-framework), and FastAPI (a modern, high-performance API framework).</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="accent-python rounded-full w-5 h-5 flex items-center justify-center text-white text-xs font-bold mr-3 mt-1 shrink-0">P</span>
+                                <div><strong class="font-semibold">Package Manager:</strong> PyPI (Python Package Index) is a mature and stable repository. The `pip` tool is used for installation, though the packaging workflow can be more complex than npm.</div>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="accent-python rounded-full w-5 h-5 flex items-center justify-center text-white text-xs font-bold mr-3 mt-1 shrink-0">T</span>
+                                <div><strong class="font-semibold">Typing:</strong> Gradual typing via "Type Hints" is now standard. It's used by static analysis tools (like Mypy) and leveraged by frameworks like FastAPI for validation and auto-documentation.</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="use-cases">
+                <h3 class="text-3xl font-bold text-center mb-12">Ideal Use Cases</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="text-center">
+                        <h4 class="text-2xl font-semibold mb-6 text-nodejs">Node.js Shines Here</h4>
+                        <div class="space-y-4">
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">⚡️</span> Real-Time Apps (Chats, Gaming)</div>
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">🔗</span> API Gateways & Microservices</div>
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">📄</span> Single-Page Application Backends</div>
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">🌊</span> Data Streaming Services</div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <h4 class="text-2xl font-semibold mb-6 text-python">Python Excels Here</h4>
+                        <div class="space-y-4">
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">🧠</span> Data Science & Machine Learning</div>
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">📈</span> Data-Intensive Web Apps</div>
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">🤖</span> Automation & Backend Scripting</div>
+                            <div class="card p-4 flex items-center"><span class="text-2xl mr-4">🔬</span> Scientific & Numeric Computing</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="corporate-adoption">
+                <h3 class="text-3xl font-bold text-center mb-2">The Polyglot Reality: Corporate Adoption</h3>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">Top tech companies don't choose one; they use the best tool for the job. Click a logo to see how they leverage both technologies in a hybrid, microservices-based architecture.</p>
+                <div class="flex flex-wrap justify-center items-center gap-8">
+                    <div class="company-card" data-company="netflix">
+                        <img src="https://img.icons8.com/color/96/000000/netflix.png" alt="Netflix Logo" class="h-16 cursor-pointer" onerror="this.onerror=null;this.src='https://placehold.co/96x96/000000/FFFFFF?text=Netflix';">
+                    </div>
+                    <div class="company-card" data-company="uber">
+                        <img src="https://img.icons8.com/color/96/000000/uber-app.png" alt="Uber Logo" class="h-16 cursor-pointer" onerror="this.onerror=null;this.src='https://placehold.co/96x96/000000/FFFFFF?text=Uber';">
+                    </div>
+                    <div class="company-card" data-company="paypal">
+                        <img src="https://img.icons8.com/color/96/000000/paypal.png" alt="PayPal Logo" class="h-16 cursor-pointer" onerror="this.onerror=null;this.src='https://placehold.co/96x96/000000/FFFFFF?text=PayPal';">
+                    </div>
+                    <div class="company-card" data-company="instagram">
+                        <img src="https://img.icons8.com/color/96/000000/instagram-new.png" alt="Instagram Logo" class="h-16 cursor-pointer" onerror="this.onerror=null;this.src='https://placehold.co/96x96/000000/FFFFFF?text=Instagram';">
+                    </div>
+                     <div class="company-card" data-company="spotify">
+                        <img src="https://img.icons8.com/color/96/000000/spotify.png" alt="Spotify Logo" class="h-16 cursor-pointer" onerror="this.onerror=null;this.src='https://placehold.co/96x96/000000/FFFFFF?text=Spotify';">
+                    </div>
+                </div>
+            </section>
+
+            <section id="decision-maker">
+                <h3 class="text-3xl font-bold text-center mb-2">Interactive Decision Maker</h3>
+                <p class="text-center text-gray-600 max-w-2xl mx-auto mb-12">Answer a few questions about your project to get a tailored recommendation based on the report's findings.</p>
+                <div class="card max-w-2xl mx-auto p-8">
+                    <div class="space-y-6" id="decision-form">
+                        <div>
+                            <label class="font-semibold">1. What is your project's primary workload?</label>
+                            <div class="mt-2 space-y-2">
+                                <label class="flex items-center"><input type="radio" name="workload" value="nodejs" class="mr-2"> Many concurrent connections (e.g., chat, APIs)</label>
+                                <label class="flex items-center"><input type="radio" name="workload" value="python" class="mr-2"> Heavy data processing or calculations</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-semibold">2. What is the core feature?</label>
+                            <div class="mt-2 space-y-2">
+                                <label class="flex items-center"><input type="radio" name="feature" value="nodejs" class="mr-2"> Real-time, event-driven features</label>
+                                <label class="flex items-center"><input type="radio" name="feature" value="python" class="mr-2"> Data-intensive CRUD with complex logic</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-semibold">3. What is your team's primary expertise?</label>
+                            <div class="mt-2 space-y-2">
+                                <label class="flex items-center"><input type="radio" name="team" value="nodejs" class="mr-2"> JavaScript / Frontend Development</label>
+                                <label class="flex items-center"><input type="radio" name="team" value="python" class="mr-2"> Python / Data Science</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="font-semibold">4. Does your project depend on a specific library ecosystem?</label>
+                            <div class="mt-2 space-y-2">
+                                <label class="flex items-center"><input type="radio" name="ecosystem" value="python" class="mr-2"> Yes, the AI/ML stack (TensorFlow, Pandas, etc.)</label>
+                                <label class="flex items-center"><input type="radio" name="ecosystem" value="nodejs" class="mr-2"> No, just general-purpose web packages</label>
+                            </div>
+                        </div>
+                        <div class="text-center pt-4">
+                            <button id="get-recommendation" class="btn btn-primary font-bold py-3 px-8 rounded-lg">Get Recommendation</button>
+                        </div>
+                    </div>
+                    <div id="recommendation-result" class="hidden text-center">
+                        <h4 class="text-2xl font-bold mb-4">Our Recommendation:</h4>
+                        <div id="recommendation-content" class="p-6 rounded-lg text-lg"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-24">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
+            <p>Interactive Report created from the 2025 Web Development Stack Decision Analysis.</p>
+            <p class="text-sm text-gray-400 mt-2">This is a conceptual tool for educational purposes.</p>
+        </div>
+    </footer>
+
+    <div id="company-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-lg shadow-xl max-w-lg w-full p-6 relative">
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-2xl">&times;</button>
+            <h3 id="modal-title" class="text-2xl font-bold mb-4"></h3>
+            <div id="modal-content" class="space-y-4 text-gray-600"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const performanceData = {
+                io: {
+                    title: 'I/O-Bound Workload (e.g., API Calls, Database Queries)',
+                    description: 'Node.js has a distinct architectural advantage here. Its non-blocking, event-driven model can handle thousands of concurrent connections with minimal overhead, leading to higher throughput for applications limited by network or disk speed.',
+                    scores: [95, 75],
+                    button: 'ioBtn'
+                },
+                cpu: {
+                    title: 'CPU-Bound Workload (e.g., Complex Calculations, Data Analysis)',
+                    description: 'Python holds the edge for CPU-intensive tasks. While its GIL limits multi-threading, its powerful scientific computing libraries (like NumPy) are highly optimized C extensions that operate outside the GIL, leveraging full CPU power. Node.js\'s single thread can get blocked by such tasks.',
+                    scores: [60, 90],
+                    button: 'cpuBtn'
+                }
+            };
+
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            const performanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Node.js', 'Python'],
+                    datasets: [{
+                        label: 'Relative Performance Score',
+                        data: performanceData.io.scores,
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.6)',
+                            'rgba(59, 130, 246, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(16, 185, 129, 1)',
+                            'rgba(59, 130, 246, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Performance Score (Higher is Better)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Score: ${context.raw}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const performanceTitle = document.getElementById('performance-title');
+            const performanceDesc = document.getElementById('performance-desc');
+            const ioBtn = document.getElementById('ioBtn');
+            const cpuBtn = document.getElementById('cpuBtn');
+
+            function updatePerformanceChart(type) {
+                const data = performanceData[type];
+                performanceChart.data.datasets[0].data = data.scores;
+                performanceChart.update();
+                performanceTitle.textContent = data.title;
+                performanceDesc.textContent = data.description;
+
+                if (type === 'io') {
+                    ioBtn.classList.replace('bg-gray-200', 'btn-primary');
+                    ioBtn.classList.replace('text-gray-800', 'text-white');
+                    cpuBtn.classList.replace('btn-primary', 'bg-gray-200');
+                    cpuBtn.classList.replace('text-white', 'text-gray-800');
+                } else {
+                    cpuBtn.classList.replace('bg-gray-200', 'btn-primary');
+                    cpuBtn.classList.replace('text-gray-800', 'text-white');
+                    ioBtn.classList.replace('btn-primary', 'bg-gray-200');
+                    ioBtn.classList.replace('text-white', 'text-gray-800');
+                }
+            }
+            
+            ioBtn.addEventListener('click', () => updatePerformanceChart('io'));
+            cpuBtn.addEventListener('click', () => updatePerformanceChart('cpu'));
+            updatePerformanceChart('io');
+
+            const companyData = {
+                netflix: {
+                    title: 'Netflix: A Hybrid Powerhouse',
+                    content: `
+                        <p><strong class="text-nodejs">Node.js:</strong> Used for the user interface backend. This choice dramatically reduced application startup time by over 70%, providing a faster, lighter experience for millions of users navigating the platform.</p>
+                        <p><strong class="text-python">Python:</strong> Powers the core data science and business logic. This includes everything from the powerful recommendation algorithms to data analysis pipelines for content acquisition and security automation.</p>
+                    `
+                },
+                uber: {
+                    title: 'Uber: The Right Tool for Scale',
+                    content: `
+                        <p><strong class="text-nodejs">Node.js:</strong> Uber migrated its core trip-processing system to Node.js to handle the immense volume of real-time, concurrent network requests from riders and drivers, where its I/O performance excels.</p>
+                        <p><strong class="text-python">Python:</strong> Remains critical for all data science and ML tasks. It drives demand forecasting, route optimization, dynamic pricing models, and other intelligent features of the platform.</p>
+                    `
+                },
+                paypal: {
+                    title: 'PayPal: Unifying the Stack',
+                    content: `
+                        <p><strong class="text-nodejs">Node.js:</strong> PayPal transitioned its web application backend from Java to Node.js. This unified their teams around JavaScript for both client and server, resulting in building apps twice as fast with 33% less code and 35% better page load times.</p>
+                        <p><strong class="text-python">Python:</strong> While less prominent in their main web app, Python is used for backend analytics, fraud detection models, and various internal tooling and automation scripts.</p>
+                    `
+                },
+                instagram: {
+                    title: 'Instagram: Scaling with Python',
+                    content: `
+                        <p><strong class="text-python">Python:</strong> Instagram runs the world's largest deployment of the Django web framework. It proves that a well-architected Python application can scale to handle millions of active users, powering their entire backend infrastructure from photo uploads to feed generation.</p>
+                    `
+                },
+                spotify: {
+                    title: 'Spotify: Data-Driven Music',
+                    content: `
+                        <p><strong class="text-python">Python:</strong> Heavily used for backend services and data analysis. Python powers the machine learning algorithms behind its famous recommendation features like Discover Weekly and Release Radar. They also developed their own Python-based workflow tool, Luigi, for managing complex data pipelines.</p>
+                    `
+                }
+            };
+
+            const modal = document.getElementById('company-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const closeModalBtn = document.getElementById('close-modal');
+
+            document.querySelectorAll('.company-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const company = card.dataset.company;
+                    const data = companyData[company];
+                    modalTitle.textContent = data.title;
+                    modalContent.innerHTML = data.content;
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                });
+            });
+
+            closeModalBtn.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+
+            document.getElementById('get-recommendation').addEventListener('click', () => {
+                const workload = document.querySelector('input[name="workload"]:checked');
+                const feature = document.querySelector('input[name="feature"]:checked');
+                const team = document.querySelector('input[name="team"]:checked');
+                const ecosystem = document.querySelector('input[name="ecosystem"]:checked');
+
+                if (!workload || !feature || !team || !ecosystem) {
+                    alert('Please answer all questions to get a recommendation.');
+                    return;
+                }
+
+                const scores = { python: 0, nodejs: 0 };
+                scores[workload.value]++;
+                scores[feature.value]++;
+                scores[team.value]++;
+                scores[ecosystem.value]++;
+
+                let resultText = '';
+                let resultClass = '';
+
+                if (scores.nodejs > scores.python) {
+                    resultText = '<strong>Node.js</strong> appears to be a strong fit. Its performance in I/O-heavy tasks, alignment with JavaScript teams, and general-purpose ecosystem match your project needs well.';
+                    resultClass = 'bg-nodejs';
+                } else if (scores.python > scores.nodejs) {
+                    resultText = '<strong>Python</strong> is highly recommended. Its strengths in data processing, powerful data-centric frameworks, and the AI/ML ecosystem are well-suited to your requirements.';
+                     resultClass = 'bg-python';
+                } else {
+                    resultText = 'A <strong>Hybrid Approach</strong> might be best. Your project has balanced needs. Consider using Node.js for the user-facing API/real-time layer and Python for backend data processing and intelligence.';
+                    resultClass = 'bg-amber-100';
+                }
+                
+                const recommendationContent = document.getElementById('recommendation-content');
+                recommendationContent.innerHTML = resultText;
+                recommendationContent.className = `p-6 rounded-lg text-lg ${resultClass}`;
+
+                document.getElementById('decision-form').classList.add('hidden');
+                document.getElementById('recommendation-result').classList.remove('hidden');
+            });
+        });
+    </script>
+</body>
+</html>
